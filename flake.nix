@@ -19,6 +19,7 @@
             pkgs.pkg-config
             pkgs.openssl
             pkgs.grip
+            pkgs.tmux
           ];
         };
       });

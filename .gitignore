@@ -3,8 +3,19 @@
 target/
 
 # Secrets et données brutes / volumineuses
-data/session.json
+data/session.json*
 data/indicatifs*
 
 # Originaux des screenshots avant caviardage — local-only
 *.orig.png
+
+# Données dérivées / locales
+data/backup/
+data/*.tmp
+data/reference.csv
+data/a_verifier.txt
+data/departements.csv
+data/source_indicatifs.txt
+data/crawl_state.json
+data/throttle.json
+data/crawl_non_vus.txt
