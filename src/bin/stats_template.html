@@ -1,115 +1,148 @@
-<!DOCTYPE html>
-<html lang="fr">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Annuaire ANFR — statistiques</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANFR directory · statistics</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
-:root {
-  --bg: #0f1419;
-  --card: #1a2030;
-  --border: #2a3245;
-  --text: #e6e8ec;
-  --muted: #8a93a6;
-  --accent: #4f8cff;
-  --accent-2: #a855f7;
-  --accent-3: #10b981;
+:root { --bg:#f3ead0; --fg:#2a4a1c; --dim:#5a6a3c; --accent:#1e6033; --rule:#b8ac84; --glow:transparent; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg:#0a0905; --fg:#ffb000; --dim:#b88200; --accent:#ffd56b; --rule:#4a3800; --glow:rgba(255,176,0,0.35); }
 }
+:root[data-theme="dark"] { --bg:#0a0905; --fg:#ffb000; --dim:#b88200; --accent:#ffd56b; --rule:#4a3800; --glow:rgba(255,176,0,0.35); }
+
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
-body { padding: 24px; max-width: 1400px; margin: 0 auto; }
-h1 { margin: 0 0 4px; font-size: 28px; font-weight: 600; }
-.subtitle { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
-.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-.kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-.kpi-value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.kpi-sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
-.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-bottom: 16px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; min-height: 280px; }
-.card h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
-.card .desc { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: "JetBrains Mono","IBM Plex Mono","Iosevka",ui-monospace,Menlo,Consolas,monospace;
+  font-size: 15px; line-height: 1.55;
+  text-shadow: 0 0 6px var(--glow);
+}
+main { max-width: 1400px; margin: 1.8rem auto; padding: 0 1.2rem 4rem; }
+header { margin-bottom: 1.8rem; }
+.back { margin: 0 0 1.2rem; font-size: 0.9rem; }
+.back a { color: var(--dim); text-decoration: none; }
+.back a:hover { color: var(--bg); background: var(--accent); }
+.banner { color: var(--accent); margin: 0; font-size: 13px; line-height: 1.1; white-space: pre; overflow-x: auto; }
+.sub { margin: 0.6rem 0 0; color: var(--dim); font-size: 0.9rem; }
+
+h2 {
+  font-size: 1rem; font-weight: normal; color: var(--accent);
+  margin: 0 0 0.4rem; letter-spacing: 0.04em;
+  border-bottom: 1px dashed var(--rule); padding-bottom: 0.3rem;
+}
+.desc { color: var(--dim); font-size: 0.85rem; margin: 0 0 1rem; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.kpi { border: 1px dashed var(--rule); padding: 0.9rem 1rem; }
+.kpi-label { color: var(--dim); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+.kpi-value { font-size: 1.6rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.kpi-sub { color: var(--dim); font-size: 0.8rem; margin-top: 0.3rem; }
+
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.2rem; margin-bottom: 1.2rem; }
+.card { border: 1px dashed var(--rule); padding: 1rem 1.1rem; min-height: 280px; }
 .span-4 { grid-column: span 4; }
 .span-6 { grid-column: span 6; }
 .span-8 { grid-column: span 8; }
 .span-12 { grid-column: span 12; }
-@media (max-width: 900px) {
-  .span-4, .span-6, .span-8 { grid-column: span 12; }
-}
+@media (max-width: 900px) { .span-4, .span-6, .span-8 { grid-column: span 12; } }
 .chart-wrap { position: relative; height: 320px; }
 .chart-wrap.tall { height: 560px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px dashed var(--rule); }
+th { color: var(--accent); font-weight: normal; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.footer { color: var(--muted); font-size: 11px; margin-top: 16px; text-align: center; }
-.footer .caveat { display: block; margin-top: 4px; }
+
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule); }
+a:hover { color: var(--bg); background: var(--accent); border-bottom-color: var(--accent); }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px dashed var(--rule); color: var(--dim); font-size: 0.85rem; }
+footer .caveat { display: block; margin-top: 0.4rem; }
+
+.theme-toggle {
+  position: fixed; top: 0.8rem; right: 0.8rem;
+  background: var(--bg); color: var(--accent); border: 1px solid var(--rule);
+  font-family: inherit; font-size: 13px; padding: 0.25rem 0.5rem; cursor: pointer;
+  text-shadow: 0 0 6px var(--glow); z-index: 1000;
+}
+.theme-toggle:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 </style>
 </head>
 <body>
-<h1>Annuaire ANFR — statistiques</h1>
-<div class="subtitle" id="subtitle"></div>
+<button id="theme-toggle" class="theme-toggle" aria-label="toggle theme">[ ☀ ]</button>
+<main>
 
-<div class="kpis" id="kpis"></div>
+<header>
+<p class="back"><a href="../">‹ back</a></p>
+<pre class="banner">
+ ┌─────────────────────────────────────────┐
+ │  ANFR directory · statistics            │
+ └─────────────────────────────────────────┘
+</pre>
+<p class="sub" id="subtitle"></p>
+</header>
+
+<section class="kpis" id="kpis"></section>
 
 <div class="grid">
   <div class="card span-6">
-    <h2>Répartition par classe d'indicatif</h2>
-    <div class="desc">Plages F<i>n</i> attendues (F0 = novice, F1/F4 = HAREC, F5/F6/F8 = historique).</div>
+    <h2>// by callsign class</h2>
+    <p class="desc">Expected F<i>n</i> ranges (F0 = novice, F1/F4 = HAREC, F5/F6/F8 = legacy).</p>
     <div class="chart-wrap"><canvas id="chartPrefix"></canvas></div>
   </div>
   <div class="card span-6">
-    <h2>Répartition par région</h2>
-    <div class="desc">Échelle régionale (post-2016), déduite du code postal.</div>
+    <h2>// by region</h2>
+    <p class="desc">Regional scale (post-2016), inferred from postal code.</p>
     <div class="chart-wrap"><canvas id="chartRegion"></canvas></div>
   </div>
 </div>
 
 <div class="grid">
   <div class="card span-12">
-    <h2>Top départements</h2>
-    <div class="desc">Échelle départementale, hors liste orange et records sans code postal.</div>
+    <h2>// top departments</h2>
+    <p class="desc">Departmental scale, excluding unlisted operators and records with no postal code.</p>
     <div class="chart-wrap tall"><canvas id="chartDepts"></canvas></div>
   </div>
 </div>
 
 <div class="grid">
   <div class="card span-6">
-    <h2>Top communes</h2>
-    <div class="desc">Échelle communale (les 30 plus représentées).</div>
-    <table id="tableCommunes"><thead><tr><th>#</th><th>Commune</th><th class="num">Opérateurs</th></tr></thead><tbody></tbody></table>
+    <h2>// top communes</h2>
+    <p class="desc">Commune scale (the 30 most represented). A <i>commune</i> is the smallest French admin division.</p>
+    <table id="tableCommunes"><thead><tr><th>#</th><th>commune</th><th class="num">operators</th></tr></thead><tbody></tbody></table>
   </div>
   <div class="card span-6">
-    <h2>Top prénoms</h2>
-    <div class="desc">Démographie en clin d'œil — toutes plages confondues.</div>
-    <table id="tablePrenoms"><thead><tr><th>#</th><th>Prénom</th><th class="num">Opérateurs</th></tr></thead><tbody></tbody></table>
+    <h2>// top first names</h2>
+    <p class="desc">Demographic snapshot — across all callsign ranges.</p>
+    <table id="tablePrenoms"><thead><tr><th>#</th><th>first name</th><th class="num">operators</th></tr></thead><tbody></tbody></table>
   </div>
 </div>
 
-<div class="footer" id="footer"></div>
+<footer id="footer"></footer>
 
+</main>
 <script>
 const STATS = __STATS_JSON__;
 
-Chart.defaults.color = '#8a93a6';
-Chart.defaults.font.family = "system-ui, sans-serif";
-Chart.defaults.borderColor = '#2a3245';
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
-const fmt = new Intl.NumberFormat('fr-FR');
+const fmt = new Intl.NumberFormat('en-GB');
 const pct = (x) => (x * 100).toFixed(1) + ' %';
 
 document.getElementById('subtitle').textContent =
-  `Généré le ${new Date(STATS.generated_at).toLocaleString('fr-FR')}`;
+  `generated ${new Date(STATS.generated_at).toLocaleString('en-GB')}`;
 
-const feminineSharePct = STATS.totals.active
-  ? pct(STATS.totals.feminine / STATS.totals.active)
-  : '—';
+const feminineSharePct = STATS.totals.active ? pct(STATS.totals.feminine / STATS.totals.active) : '—';
 
 const kpis = [
-  { label: 'Opérateurs actifs', value: fmt.format(STATS.totals.active) },
-  { label: 'Femmes (estimées)', value: fmt.format(STATS.totals.feminine), sub: `${feminineSharePct} du total` },
-  { label: 'Géolocalisables', value: fmt.format(STATS.totals.geocodable), sub: 'CP exploitable' },
-  { label: 'Liste orange', value: fmt.format(STATS.totals.liste_orange), sub: 'adresse masquée' },
+  { label: 'active operators', value: fmt.format(STATS.totals.active) },
+  { label: 'women (est.)', value: fmt.format(STATS.totals.feminine), sub: `${feminineSharePct} of total` },
+  { label: 'geocodable', value: fmt.format(STATS.totals.geocodable), sub: 'usable postal code' },
+  { label: 'unlisted', value: fmt.format(STATS.totals.liste_orange), sub: 'address withheld' },
 ];
 const kpisEl = document.getElementById('kpis');
 for (const k of kpis) {
@@ -119,61 +152,63 @@ for (const k of kpis) {
   kpisEl.appendChild(div);
 }
 
-// Bar chart: par préfixe FX
-new Chart(document.getElementById('chartPrefix'), {
-  type: 'bar',
-  data: {
-    labels: STATS.by_prefix.map(p => p.prefix),
-    datasets: [{ data: STATS.by_prefix.map(p => p.active), backgroundColor: '#4f8cff' }],
-  },
-  options: {
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: { display: false } },
-      y: { ticks: { callback: v => fmt.format(v) } },
-    },
-  },
-});
+let charts = [];
+function renderCharts() {
+  for (const c of charts) c.destroy();
+  charts = [];
 
-// Bar chart: par région
-new Chart(document.getElementById('chartRegion'), {
-  type: 'bar',
-  data: {
-    labels: STATS.by_region.map(b => b.label),
-    datasets: [{ data: STATS.by_region.map(b => b.count), backgroundColor: '#a855f7' }],
-  },
-  options: {
-    indexAxis: 'y',
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { ticks: { callback: v => fmt.format(v) } },
-      y: { grid: { display: false } },
-    },
-  },
-});
+  Chart.defaults.color = cssVar('--dim');
+  Chart.defaults.font.family = "JetBrains Mono, IBM Plex Mono, Iosevka, ui-monospace, monospace";
+  Chart.defaults.borderColor = cssVar('--rule');
 
-// Bar chart: top départements
-const depts = STATS.top_depts.slice(0, 30);
-new Chart(document.getElementById('chartDepts'), {
-  type: 'bar',
-  data: {
-    labels: depts.map(d => `${d.code} · ${d.name}`),
-    datasets: [{ data: depts.map(d => d.count), backgroundColor: '#10b981' }],
-  },
-  options: {
-    indexAxis: 'y',
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { ticks: { callback: v => fmt.format(v) } },
-      y: { grid: { display: false } },
-    },
-  },
-});
+  const accent = cssVar('--accent');
+  const fg = cssVar('--fg');
+  const dim = cssVar('--dim');
 
-// Tables
+  charts.push(new Chart(document.getElementById('chartPrefix'), {
+    type: 'bar',
+    data: {
+      labels: STATS.by_prefix.map(p => p.prefix),
+      datasets: [{ data: STATS.by_prefix.map(p => p.active), backgroundColor: accent }],
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => fmt.format(v) } } },
+    },
+  }));
+
+  charts.push(new Chart(document.getElementById('chartRegion'), {
+    type: 'bar',
+    data: {
+      labels: STATS.by_region.map(b => b.label),
+      datasets: [{ data: STATS.by_region.map(b => b.count), backgroundColor: fg }],
+    },
+    options: {
+      indexAxis: 'y',
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { callback: v => fmt.format(v) } }, y: { grid: { display: false } } },
+    },
+  }));
+
+  const depts = STATS.top_depts.slice(0, 30);
+  charts.push(new Chart(document.getElementById('chartDepts'), {
+    type: 'bar',
+    data: {
+      labels: depts.map(d => `${d.code} · ${d.name}`),
+      datasets: [{ data: depts.map(d => d.count), backgroundColor: dim }],
+    },
+    options: {
+      indexAxis: 'y',
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { callback: v => fmt.format(v) } }, y: { grid: { display: false } } },
+    },
+  }));
+}
+renderCharts();
+
 function fillTable(id, rows, cols) {
   const tbody = document.querySelector(`#${id} tbody`);
   rows.forEach((r, i) => {
@@ -190,8 +225,25 @@ fillTable('tablePrenoms', STATS.top_prenoms, (r, i) =>
   `<td>${i + 1}</td><td>${r.label}</td><td class="num">${fmt.format(r.count)}</td>`);
 
 document.getElementById('footer').innerHTML =
-  `Source : annuaire-amateurs.anfr.fr — agrégats calculés localement.
-   <span class="caveat">Le compteur « femmes » est une estimation par liste de prénoms français usuels ; les prénoms ambigus (Dominique, Camille, Claude) ou étrangers ne sont pas comptés.</span>`;
+  `source: <a href="https://teleservice-amateurs.anfr.fr/teleservices/f?p=2003:312">teleservice-amateurs.anfr.fr</a> — aggregates computed locally.
+   <span class="caveat">the "women" count is an estimate from a list of common French first names; ambiguous (Dominique, Camille, Claude) or foreign names are not counted.</span>`;
+
+(function(){
+  var root = document.documentElement, btn = document.getElementById('theme-toggle');
+  function isDark(){
+    var t = root.getAttribute('data-theme');
+    return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function paint(){ btn.textContent = isDark() ? '[ ☀ ]' : '[ ☾ ]'; }
+  btn.addEventListener('click', function(){
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    paint();
+    renderCharts();
+  });
+  paint();
+})();
 </script>
 </body>
 </html>
