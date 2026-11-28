@@ -53,8 +53,7 @@ pub fn renew(base: &Session) -> Result<Session> {
     let cookie = jar
         .cookies(&url_parsed)
         .or_else(|| jar.cookies(&final_url))
-        .map(|hv| hv.to_str().unwrap_or("").to_string())
-        .unwrap_or_default();
+        .map_or_else(String::new, |hv| hv.to_str().unwrap_or("").to_string());
 
     if cookie.is_empty() {
         return Err(dump_and_describe(

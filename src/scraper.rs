@@ -23,7 +23,7 @@ const MAX_CONSECUTIVE_RENEWS: u32 = 3;
 const MAX_CONSECUTIVE_WAF: u32 = 5;
 /// 429/503 successifs tolérés sur un même indicatif avant abandon.
 const MAX_THROTTLED: u32 = 10;
-const MAX_WAF_COOLDOWN: Duration = Duration::from_secs(4 * 3600);
+const MAX_WAF_COOLDOWN: Duration = Duration::from_hours(4);
 
 static STOP: AtomicBool = AtomicBool::new(false);
 
