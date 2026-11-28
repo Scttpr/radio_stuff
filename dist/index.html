@@ -1,56 +1,103 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Annuaire ANFR — radioamateurs français</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>annuaire ANFR · F4NHR</title>
+<script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
-:root {
-  --bg: #0f1419;
-  --card: #1a2030;
-  --border: #2a3245;
-  --text: #e6e8ec;
-  --muted: #8a93a6;
-  --accent: #4f8cff;
+:root { --bg:#f3ead0; --fg:#2a4a1c; --dim:#5a6a3c; --accent:#1e6033; --rule:#b8ac84; --glow:transparent; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg:#0a0905; --fg:#ffb000; --dim:#b88200; --accent:#ffd56b; --rule:#4a3800; --glow:rgba(255,176,0,0.35); }
 }
+:root[data-theme="dark"] { --bg:#0a0905; --fg:#ffb000; --dim:#b88200; --accent:#ffd56b; --rule:#4a3800; --glow:rgba(255,176,0,0.35); }
+
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
-body { padding: 48px 24px; max-width: 720px; margin: 0 auto; min-height: 100vh; }
-h1 { margin: 0 0 8px; font-size: 28px; font-weight: 600; }
-.intro { color: var(--muted); line-height: 1.6; font-size: 14px; }
-.intro a { color: var(--accent); }
-.links { display: grid; gap: 12px; margin: 32px 0; }
-a.card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; color: var(--text); text-decoration: none; transition: border-color 0.15s; }
-a.card:hover { border-color: var(--accent); }
-.card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
-.card .desc { color: var(--muted); font-size: 13px; }
-footer { color: var(--muted); font-size: 12px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); }
-footer a { color: var(--muted); }
-code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: "JetBrains Mono","IBM Plex Mono","Iosevka",ui-monospace,Menlo,Consolas,monospace;
+  font-size: 15px; line-height: 1.55;
+  text-shadow: 0 0 6px var(--glow);
+}
+main { max-width: 78ch; margin: 2.5rem auto; padding: 0 1.2rem 4rem; }
+header { margin-bottom: 2.5rem; }
+.back { margin: 0 0 1.2rem; font-size: 0.9rem; }
+.back a { color: var(--dim); text-decoration: none; border-bottom: none; }
+.back a:hover { color: var(--bg); background: var(--accent); }
+.banner {
+  color: var(--accent); margin: 0; font-size: 13px; line-height: 1.1;
+  white-space: pre; overflow-x: auto;
+}
+.sub { margin: 0.6rem 0 0; color: var(--dim); }
+section { margin: 2.2rem 0; }
+h2 {
+  font-size: 1rem; font-weight: normal; color: var(--accent);
+  margin: 0 0 0.8rem; letter-spacing: 0.04em;
+  border-bottom: 1px dashed var(--rule); padding-bottom: 0.3rem;
+}
+p { margin: 0 0 0.8rem; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule); }
+a:hover { color: var(--bg); background: var(--accent); border-bottom-color: var(--accent); }
+ul { list-style: none; padding: 0; margin: 0; }
+ul li::before { content: "› "; color: var(--dim); }
+ul li { margin: 0.3rem 0; }
+ul li .desc { color: var(--dim); font-size: 0.85rem; }
+code { color: var(--accent); font-size: 0.95em; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px dashed var(--rule); color: var(--dim); font-size: 0.9rem; }
+.theme-toggle {
+  position: fixed; top: 0.8rem; right: 0.8rem;
+  background: var(--bg); color: var(--accent); border: 1px solid var(--rule);
+  font-family: inherit; font-size: 13px; padding: 0.25rem 0.5rem; cursor: pointer;
+  text-shadow: 0 0 6px var(--glow);
+}
+.theme-toggle:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+@media (max-width: 540px) { .banner { font-size: 10px; } main { margin: 1rem auto; } }
 </style>
 </head>
 <body>
-<h1>Annuaire ANFR — radioamateurs</h1>
-<p class="intro">
-  Vues agrégées du registre des opérateurs radioamateurs français, calculées à partir du
-  <a href="https://annuaire-amateurs.anfr.fr/">site ANFR</a>.
-  Opérateurs sur liste orange exclus, données publiques uniquement.
-</p>
+<button id="theme-toggle" class="theme-toggle" aria-label="toggle theme">[ ☀ ]</button>
+<main>
 
-<div class="links">
-  <a class="card" href="stats.html">
-    <h2>Statistiques</h2>
-    <div class="desc">Répartition par classe d'indicatif (FX), région, département, communes et prénoms.</div>
-  </a>
-  <a class="card" href="map.html">
-    <h2>Carte</h2>
-    <div class="desc">Opérateurs cartographiés par code postal (centre de commune).</div>
-  </a>
-</div>
+<header>
+<p class="back"><a href="../">‹ retour</a></p>
+<pre class="banner">
+ ┌─────────────────────────────────────────┐
+ │  annuaire anfr · radioamateurs fr       │
+ └─────────────────────────────────────────┘
+</pre>
+<p class="sub">Vues agrégées du registre des opérateurs radioamateurs français, calculées à partir du site <a href="https://annuaire-amateurs.anfr.fr/">annuaire-amateurs.anfr.fr</a>. Opérateurs sur liste orange exclus, données publiques uniquement.</p>
+</header>
+
+<section>
+<h2>// vues</h2>
+<ul>
+  <li><a href="stats.html">statistiques</a> — <span class="desc">classes d'indicatif, régions, départements, top communes &amp; prénoms.</span></li>
+  <li><a href="map.html">carte</a> — <span class="desc">opérateurs cartographiés par code postal (centre de commune).</span></li>
+</ul>
+</section>
 
 <footer>
-  Données agrégées localement par <code>anfr_scrape</code> ·
-  <a href="https://github.com/scttpr/anfr_annuaire">source sur GitHub</a>
+<p>Données agrégées localement par <code>anfr_scrape</code> · <a href="https://github.com/scttpr/anfr_annuaire">source sur GitHub</a></p>
 </footer>
+
+</main>
+<script>
+(function(){
+  var root = document.documentElement, btn = document.getElementById('theme-toggle');
+  function isDark(){
+    var t = root.getAttribute('data-theme');
+    return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function paint(){ btn.textContent = isDark() ? '[ ☀ ]' : '[ ☾ ]'; }
+  btn.addEventListener('click', function(){
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    paint();
+  });
+  paint();
+})();
+</script>
 </body>
 </html>

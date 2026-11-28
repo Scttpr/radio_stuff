@@ -1,115 +1,148 @@
-<!DOCTYPE html>
-<html lang="fr">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Annuaire ANFR — statistiques</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANFR directory · statistics</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
-:root {
-  --bg: #0f1419;
-  --card: #1a2030;
-  --border: #2a3245;
-  --text: #e6e8ec;
-  --muted: #8a93a6;
-  --accent: #4f8cff;
-  --accent-2: #a855f7;
-  --accent-3: #10b981;
+:root { --bg:#f3ead0; --fg:#2a4a1c; --dim:#5a6a3c; --accent:#1e6033; --rule:#b8ac84; --glow:transparent; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg:#0a0905; --fg:#ffb000; --dim:#b88200; --accent:#ffd56b; --rule:#4a3800; --glow:rgba(255,176,0,0.35); }
 }
+:root[data-theme="dark"] { --bg:#0a0905; --fg:#ffb000; --dim:#b88200; --accent:#ffd56b; --rule:#4a3800; --glow:rgba(255,176,0,0.35); }
+
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
-body { padding: 24px; max-width: 1400px; margin: 0 auto; }
-h1 { margin: 0 0 4px; font-size: 28px; font-weight: 600; }
-.subtitle { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
-.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-.kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-.kpi-value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.kpi-sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
-.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-bottom: 16px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; min-height: 280px; }
-.card h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
-.card .desc { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: "JetBrains Mono","IBM Plex Mono","Iosevka",ui-monospace,Menlo,Consolas,monospace;
+  font-size: 15px; line-height: 1.55;
+  text-shadow: 0 0 6px var(--glow);
+}
+main { max-width: 1400px; margin: 1.8rem auto; padding: 0 1.2rem 4rem; }
+header { margin-bottom: 1.8rem; }
+.back { margin: 0 0 1.2rem; font-size: 0.9rem; }
+.back a { color: var(--dim); text-decoration: none; }
+.back a:hover { color: var(--bg); background: var(--accent); }
+.banner { color: var(--accent); margin: 0; font-size: 13px; line-height: 1.1; white-space: pre; overflow-x: auto; }
+.sub { margin: 0.6rem 0 0; color: var(--dim); font-size: 0.9rem; }
+
+h2 {
+  font-size: 1rem; font-weight: normal; color: var(--accent);
+  margin: 0 0 0.4rem; letter-spacing: 0.04em;
+  border-bottom: 1px dashed var(--rule); padding-bottom: 0.3rem;
+}
+.desc { color: var(--dim); font-size: 0.85rem; margin: 0 0 1rem; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.kpi { border: 1px dashed var(--rule); padding: 0.9rem 1rem; }
+.kpi-label { color: var(--dim); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+.kpi-value { font-size: 1.6rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.kpi-sub { color: var(--dim); font-size: 0.8rem; margin-top: 0.3rem; }
+
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.2rem; margin-bottom: 1.2rem; }
+.card { border: 1px dashed var(--rule); padding: 1rem 1.1rem; min-height: 280px; }
 .span-4 { grid-column: span 4; }
 .span-6 { grid-column: span 6; }
 .span-8 { grid-column: span 8; }
 .span-12 { grid-column: span 12; }
-@media (max-width: 900px) {
-  .span-4, .span-6, .span-8 { grid-column: span 12; }
-}
+@media (max-width: 900px) { .span-4, .span-6, .span-8 { grid-column: span 12; } }
 .chart-wrap { position: relative; height: 320px; }
 .chart-wrap.tall { height: 560px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px dashed var(--rule); }
+th { color: var(--accent); font-weight: normal; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.footer { color: var(--muted); font-size: 11px; margin-top: 16px; text-align: center; }
-.footer .caveat { display: block; margin-top: 4px; }
+
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--rule); }
+a:hover { color: var(--bg); background: var(--accent); border-bottom-color: var(--accent); }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px dashed var(--rule); color: var(--dim); font-size: 0.85rem; }
+footer .caveat { display: block; margin-top: 0.4rem; }
+
+.theme-toggle {
+  position: fixed; top: 0.8rem; right: 0.8rem;
+  background: var(--bg); color: var(--accent); border: 1px solid var(--rule);
+  font-family: inherit; font-size: 13px; padding: 0.25rem 0.5rem; cursor: pointer;
+  text-shadow: 0 0 6px var(--glow); z-index: 1000;
+}
+.theme-toggle:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 </style>
 </head>
 <body>
-<h1>Annuaire ANFR — statistiques</h1>
-<div class="subtitle" id="subtitle"></div>
+<button id="theme-toggle" class="theme-toggle" aria-label="toggle theme">[ ☀ ]</button>
+<main>
 
-<div class="kpis" id="kpis"></div>
+<header>
+<p class="back"><a href="../">‹ back</a></p>
+<pre class="banner">
+ ┌─────────────────────────────────────────┐
+ │  ANFR directory · statistics            │
+ └─────────────────────────────────────────┘
+</pre>
+<p class="sub" id="subtitle"></p>
+</header>
+
+<section class="kpis" id="kpis"></section>
 
 <div class="grid">
   <div class="card span-6">
-    <h2>Répartition par classe d'indicatif</h2>
-    <div class="desc">Plages F<i>n</i> attendues (F0 = novice, F1/F4 = HAREC, F5/F6/F8 = historique).</div>
+    <h2>// by callsign class</h2>
+    <p class="desc">Expected F<i>n</i> ranges (F0 = novice, F1/F4 = HAREC, F5/F6/F8 = legacy).</p>
     <div class="chart-wrap"><canvas id="chartPrefix"></canvas></div>
   </div>
   <div class="card span-6">
-    <h2>Répartition par région</h2>
-    <div class="desc">Échelle régionale (post-2016), déduite du code postal.</div>
+    <h2>// by region</h2>
+    <p class="desc">Regional scale (post-2016), inferred from postal code.</p>
     <div class="chart-wrap"><canvas id="chartRegion"></canvas></div>
   </div>
 </div>
 
 <div class="grid">
   <div class="card span-12">
-    <h2>Top départements</h2>
-    <div class="desc">Échelle départementale, hors liste orange et records sans code postal.</div>
+    <h2>// top departments</h2>
+    <p class="desc">Departmental scale, excluding unlisted operators and records with no postal code.</p>
     <div class="chart-wrap tall"><canvas id="chartDepts"></canvas></div>
   </div>
 </div>
 
 <div class="grid">
   <div class="card span-6">
-    <h2>Top communes</h2>
-    <div class="desc">Échelle communale (les 30 plus représentées).</div>
-    <table id="tableCommunes"><thead><tr><th>#</th><th>Commune</th><th class="num">Opérateurs</th></tr></thead><tbody></tbody></table>
+    <h2>// top communes</h2>
+    <p class="desc">Commune scale (the 30 most represented). A <i>commune</i> is the smallest French admin division.</p>
+    <table id="tableCommunes"><thead><tr><th>#</th><th>commune</th><th class="num">operators</th></tr></thead><tbody></tbody></table>
   </div>
   <div class="card span-6">
-    <h2>Top prénoms</h2>
-    <div class="desc">Démographie en clin d'œil — toutes plages confondues.</div>
-    <table id="tablePrenoms"><thead><tr><th>#</th><th>Prénom</th><th class="num">Opérateurs</th></tr></thead><tbody></tbody></table>
+    <h2>// top first names</h2>
+    <p class="desc">Demographic snapshot — across all callsign ranges.</p>
+    <table id="tablePrenoms"><thead><tr><th>#</th><th>first name</th><th class="num">operators</th></tr></thead><tbody></tbody></table>
   </div>
 </div>
 
-<div class="footer" id="footer"></div>
+<footer id="footer"></footer>
 
+</main>
 <script>
-const STATS = {"generated_at":"2026-05-11T17:50:20.552014919+00:00","totals":{"active":14897,"geocodable":13435,"liste_orange":1462,"feminine":258},"by_prefix":[{"prefix":"F0","active":461},{"prefix":"F1","active":2964},{"prefix":"F4","active":5493},{"prefix":"F5","active":2749},{"prefix":"F6","active":2447},{"prefix":"F8","active":783}],"by_region":[{"label":"Nouvelle-Aquitaine","count":1875},{"label":"Occitanie","count":1674},{"label":"Auvergne-Rhône-Alpes","count":1667},{"label":"Île-de-France","count":1487},{"label":"Grand Est","count":1252},{"label":"Provence-Alpes-Côte d'Azur","count":1136},{"label":"Hauts-de-France","count":1102},{"label":"Bretagne","count":688},{"label":"Pays de la Loire","count":687},{"label":"Bourgogne-Franche-Comté","count":643},{"label":"Centre-Val de Loire","count":593},{"label":"Normandie","count":581},{"label":"Inconnu","count":46},{"label":"Nouvelle-Calédonie","count":4}],"top_depts":[{"code":"33","name":"Gironde","count":432},{"code":"59","name":"Nord","count":414},{"code":"31","name":"Haute-Garonne","count":397},{"code":"13","name":"Bouches-du-Rhône","count":338},{"code":"38","name":"Isère","count":333},{"code":"83","name":"Var","count":288},{"code":"77","name":"Seine-et-Marne","count":287},{"code":"34","name":"Hérault","count":278},{"code":"62","name":"Pas-de-Calais","count":274},{"code":"06","name":"Alpes-Maritimes","count":271},{"code":"57","name":"Moselle","count":270},{"code":"78","name":"Yvelines","count":268},{"code":"17","name":"Charente-Maritime","count":240},{"code":"67","name":"Bas-Rhin","count":237},{"code":"44","name":"Loire-Atlantique","count":236},{"code":"69","name":"Rhône","count":230},{"code":"91","name":"Essonne","count":228},{"code":"29","name":"Finistère","count":225},{"code":"74","name":"Haute-Savoie","count":217},{"code":"76","name":"Seine-Maritime","count":203},{"code":"30","name":"Gard","count":181},{"code":"35","name":"Ille-et-Vilaine","count":178},{"code":"85","name":"Vendée","count":178},{"code":"92","name":"Hauts-de-Seine","count":175},{"code":"54","name":"Meurthe-et-Moselle","count":174},{"code":"24","name":"Dordogne","count":172},{"code":"68","name":"Haut-Rhin","count":172},{"code":"95","name":"Val-d'Oise","count":169},{"code":"71","name":"Saône-et-Loire","count":167},{"code":"22","name":"Côtes-d'Armor","count":157},{"code":"75","name":"Paris","count":152},{"code":"87","name":"Haute-Vienne","count":151},{"code":"86","name":"Vienne","count":149},{"code":"60","name":"Oise","count":148},{"code":"01","name":"Ain","count":147},{"code":"63","name":"Puy-de-Dôme","count":147},{"code":"37","name":"Indre-et-Loire","count":146},{"code":"81","name":"Tarn","count":142},{"code":"84","name":"Vaucluse","count":142},{"code":"80","name":"Somme","count":140},{"code":"45","name":"Loiret","count":138},{"code":"40","name":"Landes","count":133},{"code":"64","name":"Pyrénées-Atlantiques","count":131},{"code":"11","name":"Aude","count":129},{"code":"26","name":"Drôme","count":128},{"code":"56","name":"Morbihan","count":128},{"code":"16","name":"Charente","count":127},{"code":"42","name":"Loire","count":127},{"code":"02","name":"Aisne","count":126},{"code":"66","name":"Pyrénées-Orientales","count":124},{"code":"94","name":"Val-de-Marne","count":122},{"code":"49","name":"Maine-et-Loire","count":119},{"code":"79","name":"Deux-Sèvres","count":117},{"code":"72","name":"Sarthe","count":115},{"code":"14","name":"Calvados","count":114},{"code":"21","name":"Côte-d'Or","count":110},{"code":"47","name":"Lot-et-Garonne","count":106},{"code":"50","name":"Manche","count":105},{"code":"51","name":"Marne","count":105},{"code":"73","name":"Savoie","count":105},{"code":"27","name":"Eure","count":103},{"code":"03","name":"Allier","count":94},{"code":"88","name":"Vosges","count":94},{"code":"41","name":"Loir-et-Cher","count":90},{"code":"25","name":"Doubs","count":89},{"code":"93","name":"Seine-Saint-Denis","count":86},{"code":"19","name":"Corrèze","count":84},{"code":"28","name":"Eure-et-Loir","count":81},{"code":"82","name":"Tarn-et-Garonne","count":80},{"code":"12","name":"Aveyron","count":75},{"code":"18","name":"Cher","count":75},{"code":"09","name":"Ariège","count":69},{"code":"65","name":"Hautes-Pyrénées","count":69},{"code":"89","name":"Yonne","count":68},{"code":"58","name":"Nièvre","count":66},{"code":"07","name":"Ardèche","count":65},{"code":"36","name":"Indre","count":63},{"code":"46","name":"Lot","count":62},{"code":"39","name":"Jura","count":59},{"code":"10","name":"Aube","count":58},{"code":"32","name":"Gers","count":57},{"code":"61","name":"Orne","count":56},{"code":"04","name":"Alpes-de-Haute-Provence","count":53},{"code":"08","name":"Ardennes","count":51},{"code":"43","name":"Haute-Loire","count":51},{"code":"52","name":"Haute-Marne","count":48},{"code":"70","name":"Haute-Saône","count":46},{"code":"99","name":"Inconnu","count":46},{"code":"05","name":"Hautes-Alpes","count":44},{"code":"55","name":"Meuse","count":43},{"code":"53","name":"Mayenne","count":39},{"code":"90","name":"Territoire de Belfort","count":38},{"code":"23","name":"Creuse","count":33},{"code":"15","name":"Cantal","count":23},{"code":"48","name":"Lozère","count":11},{"code":"988","name":"Nouvelle-Calédonie","count":4}],"top_communes":[{"label":"PARIS","count":151},{"label":"MARSEILLE","count":90},{"label":"TOULOUSE","count":76},{"label":"NICE","count":58},{"label":"LYON","count":40},{"label":"MONTPELLIER","count":40},{"label":"LIMOGES","count":38},{"label":"STRASBOURG","count":33},{"label":"DIJON","count":32},{"label":"LE HAVRE","count":31},{"label":"TOULON","count":30},{"label":"GRENOBLE","count":29},{"label":"NANTES","count":29},{"label":"ANTIBES","count":27},{"label":"LE MANS","count":27},{"label":"RENNES","count":27},{"label":"BREST","count":26},{"label":"BORDEAUX","count":24},{"label":"CASTRES","count":22},{"label":"NIMES","count":22},{"label":"PESSAC","count":22},{"label":"REIMS","count":21},{"label":"ANGERS","count":20},{"label":"LA SEYNE SUR MER","count":20},{"label":"AIX EN PROVENCE","count":19},{"label":"GRASSE","count":19},{"label":"MERIGNAC","count":19},{"label":"POITIERS","count":19},{"label":"VILLEURBANNE","count":19},{"label":"AMIENS","count":18}],"top_prenoms":[{"label":"MICHEL","count":570},{"label":"ALAIN","count":420},{"label":"PHILIPPE","count":418},{"label":"BERNARD","count":330},{"label":"CHRISTIAN","count":329},{"label":"PATRICK","count":304},{"label":"DANIEL","count":283},{"label":"PIERRE","count":279},{"label":"GERARD","count":253},{"label":"JACQUES","count":234},{"label":"CLAUDE","count":233},{"label":"ERIC","count":209},{"label":"JEAN","count":201},{"label":"PASCAL","count":195},{"label":"CHRISTOPHE","count":192},{"label":"ANDRE","count":172},{"label":"JEAN PIERRE","count":171},{"label":"DOMINIQUE","count":169},{"label":"LAURENT","count":157},{"label":"DIDIER","count":153},{"label":"FREDERIC","count":144},{"label":"THIERRY","count":144},{"label":"FRANCOIS","count":142},{"label":"GUY","count":142},{"label":"OLIVIER","count":138},{"label":"JEAN-PIERRE","count":136},{"label":"MARC","count":133},{"label":"SERGE","count":127},{"label":"JEAN CLAUDE","count":126},{"label":"YVES","count":126}]};
+const STATS = {"generated_at":"2026-11-28T08:33:19.758749769+00:00","totals":{"active":16237,"geocodable":14611,"liste_orange":1626,"feminine":286},"by_prefix":[{"prefix":"F0","active":457},{"prefix":"F1","active":2944},{"prefix":"F4","active":5778},{"prefix":"F5","active":2739},{"prefix":"F6","active":2408},{"prefix":"F8","active":782},{"prefix":"FG","active":91},{"prefix":"FH","active":2},{"prefix":"FJ","active":7},{"prefix":"FK","active":124},{"prefix":"FM","active":64},{"prefix":"FO","active":50},{"prefix":"FP","active":4},{"prefix":"FR","active":133},{"prefix":"FS","active":3},{"prefix":"FT","active":3},{"prefix":"FW","active":2},{"prefix":"FY","active":25},{"prefix":"TK","active":89}],"by_region":[{"label":"Nouvelle-Aquitaine","count":1965},{"label":"Auvergne-Rhône-Alpes","count":1761},{"label":"Occitanie","count":1747},{"label":"Île-de-France","count":1553},{"label":"Grand Est","count":1294},{"label":"Provence-Alpes-Côte d'Azur","count":1220},{"label":"Hauts-de-France","count":1129},{"label":"Bretagne","count":726},{"label":"Pays de la Loire","count":711},{"label":"Bourgogne-Franche-Comté","count":664},{"label":"Centre-Val de Loire","count":619},{"label":"Normandie","count":603},{"label":"Nouvelle-Calédonie","count":128},{"label":"La Réunion","count":115},{"label":"Corse","count":92},{"label":"Guadeloupe","count":91},{"label":"Martinique","count":62},{"label":"Inconnu","count":58},{"label":"Polynésie française","count":44},{"label":"Guyane","count":22},{"label":"Saint-Pierre-et-Miquelon","count":3},{"label":"Mayotte","count":2},{"label":"Wallis-et-Futuna","count":2}],"top_depts":[{"code":"33","name":"Gironde","count":449},{"code":"59","name":"Nord","count":428},{"code":"31","name":"Haute-Garonne","count":411},{"code":"13","name":"Bouches-du-Rhône","count":366},{"code":"38","name":"Isère","count":349},{"code":"83","name":"Var","count":307},{"code":"77","name":"Seine-et-Marne","count":302},{"code":"34","name":"Hérault","count":300},{"code":"06","name":"Alpes-Maritimes","count":292},{"code":"78","name":"Yvelines","count":282},{"code":"62","name":"Pas-de-Calais","count":279},{"code":"57","name":"Moselle","count":277},{"code":"67","name":"Bas-Rhin","count":252},{"code":"17","name":"Charente-Maritime","count":251},{"code":"69","name":"Rhône","count":250},{"code":"44","name":"Loire-Atlantique","count":249},{"code":"91","name":"Essonne","count":249},{"code":"29","name":"Finistère","count":230},{"code":"74","name":"Haute-Savoie","count":225},{"code":"76","name":"Seine-Maritime","count":213},{"code":"35","name":"Ille-et-Vilaine","count":196},{"code":"30","name":"Gard","count":190},{"code":"85","name":"Vendée","count":184},{"code":"24","name":"Dordogne","count":183},{"code":"54","name":"Meurthe-et-Moselle","count":179},{"code":"92","name":"Hauts-de-Seine","count":178},{"code":"68","name":"Haut-Rhin","count":177},{"code":"71","name":"Saône-et-Loire","count":169},{"code":"95","name":"Val-d'Oise","count":167},{"code":"75","name":"Paris","count":163},{"code":"22","name":"Côtes-d'Armor","count":162},{"code":"01","name":"Ain","count":161},{"code":"63","name":"Puy-de-Dôme","count":158},{"code":"84","name":"Vaucluse","count":157},{"code":"37","name":"Indre-et-Loire","count":155},{"code":"87","name":"Haute-Vienne","count":155},{"code":"60","name":"Oise","count":151},{"code":"86","name":"Vienne","count":150},{"code":"81","name":"Tarn","count":148},{"code":"40","name":"Landes","count":144},{"code":"80","name":"Somme","count":143},{"code":"45","name":"Loiret","count":141},{"code":"64","name":"Pyrénées-Atlantiques","count":139},{"code":"56","name":"Morbihan","count":138},{"code":"16","name":"Charente","count":137},{"code":"66","name":"Pyrénées-Orientales","count":131},{"code":"11","name":"Aude","count":130},{"code":"26","name":"Drôme","count":130},{"code":"42","name":"Loire","count":130},{"code":"02","name":"Aisne","count":128},{"code":"988","name":"Nouvelle-Calédonie","count":128},{"code":"94","name":"Val-de-Marne","count":126},{"code":"79","name":"Deux-Sèvres","count":122},{"code":"49","name":"Maine-et-Loire","count":118},{"code":"14","name":"Calvados","count":117},{"code":"72","name":"Sarthe","count":117},{"code":"974","name":"La Réunion","count":115},{"code":"21","name":"Côte-d'Or","count":114},{"code":"47","name":"Lot-et-Garonne","count":114},{"code":"73","name":"Savoie","count":113},{"code":"27","name":"Eure","count":107},{"code":"50","name":"Manche","count":107},{"code":"51","name":"Marne","count":106},{"code":"03","name":"Allier","count":103},{"code":"88","name":"Vosges","count":95},{"code":"41","name":"Loir-et-Cher","count":93},{"code":"20","name":"Corse","count":92},{"code":"971","name":"Guadeloupe","count":91},{"code":"25","name":"Doubs","count":90},{"code":"28","name":"Eure-et-Loir","count":90},{"code":"93","name":"Seine-Saint-Denis","count":86},{"code":"19","name":"Corrèze","count":85},{"code":"82","name":"Tarn-et-Garonne","count":83},{"code":"12","name":"Aveyron","count":80},{"code":"18","name":"Cher","count":76},{"code":"09","name":"Ariège","count":73},{"code":"65","name":"Hautes-Pyrénées","count":72},{"code":"89","name":"Yonne","count":71},{"code":"58","name":"Nièvre","count":70},{"code":"07","name":"Ardèche","count":68},{"code":"36","name":"Indre","count":64},{"code":"10","name":"Aube","count":62},{"code":"39","name":"Jura","count":62},{"code":"972","name":"Martinique","count":62},{"code":"32","name":"Gers","count":59},{"code":"46","name":"Lot","count":59},{"code":"61","name":"Orne","count":59},{"code":"04","name":"Alpes-de-Haute-Provence","count":54},{"code":"99","name":"Inconnu","count":54},{"code":"08","name":"Ardennes","count":53},{"code":"43","name":"Haute-Loire","count":49},{"code":"52","name":"Haute-Marne","count":49},{"code":"70","name":"Haute-Saône","count":47},{"code":"05","name":"Hautes-Alpes","count":44},{"code":"55","name":"Meuse","count":44},{"code":"987","name":"Polynésie française","count":44},{"code":"53","name":"Mayenne","count":43},{"code":"90","name":"Territoire de Belfort","count":41},{"code":"23","name":"Creuse","count":36},{"code":"15","name":"Cantal","count":25},{"code":"973","name":"Guyane","count":22},{"code":"48","name":"Lozère","count":11},{"code":"975","name":"Saint-Pierre-et-Miquelon","count":3},{"code":"980","name":"Inconnu","count":3},{"code":"976","name":"Mayotte","count":2},{"code":"986","name":"Wallis-et-Futuna","count":2},{"code":"970","name":"Inconnu","count":1}],"top_communes":[{"label":"PARIS","count":163},{"label":"MARSEILLE","count":98},{"label":"TOULOUSE","count":86},{"label":"NOUMEA","count":80},{"label":"NICE","count":64},{"label":"MONTPELLIER","count":43},{"label":"LYON","count":42},{"label":"LIMOGES","count":40},{"label":"STRASBOURG","count":34},{"label":"DIJON","count":32},{"label":"NANTES","count":32},{"label":"RENNES","count":31},{"label":"GRENOBLE","count":30},{"label":"LE HAVRE","count":30},{"label":"TOULON","count":30},{"label":"ST DENIS","count":29},{"label":"LE MANS","count":28},{"label":"ANTIBES","count":26},{"label":"BREST","count":26},{"label":"PESSAC","count":25},{"label":"BORDEAUX","count":24},{"label":"REIMS","count":23},{"label":"NIMES","count":22},{"label":"AIX EN PROVENCE","count":21},{"label":"CASTRES","count":21},{"label":"ANGERS","count":20},{"label":"LA SEYNE SUR MER","count":20},{"label":"MERIGNAC","count":20},{"label":"BRIVE LA GAILLARDE","count":19},{"label":"GRASSE","count":19}],"top_prenoms":[{"label":"MICHEL","count":619},{"label":"ALAIN","count":450},{"label":"PHILIPPE","count":442},{"label":"BERNARD","count":354},{"label":"CHRISTIAN","count":340},{"label":"PATRICK","count":328},{"label":"PIERRE","count":311},{"label":"DANIEL","count":294},{"label":"GERARD","count":280},{"label":"JACQUES","count":277},{"label":"CLAUDE","count":253},{"label":"JEAN","count":238},{"label":"ERIC","count":217},{"label":"PASCAL","count":206},{"label":"CHRISTOPHE","count":193},{"label":"ANDRE","count":185},{"label":"DOMINIQUE","count":181},{"label":"JEAN PIERRE","count":176},{"label":"LAURENT","count":168},{"label":"DIDIER","count":159},{"label":"GUY","count":159},{"label":"FRANCOIS","count":154},{"label":"THIERRY","count":153},{"label":"FREDERIC","count":151},{"label":"JEAN-PIERRE","count":146},{"label":"MARC","count":144},{"label":"OLIVIER","count":143},{"label":"ROBERT","count":141},{"label":"JEAN CLAUDE","count":139},{"label":"SERGE","count":138}]};
 
-Chart.defaults.color = '#8a93a6';
-Chart.defaults.font.family = "system-ui, sans-serif";
-Chart.defaults.borderColor = '#2a3245';
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 
-const fmt = new Intl.NumberFormat('fr-FR');
+const fmt = new Intl.NumberFormat('en-GB');
 const pct = (x) => (x * 100).toFixed(1) + ' %';
 
 document.getElementById('subtitle').textContent =
-  `Généré le ${new Date(STATS.generated_at).toLocaleString('fr-FR')}`;
+  `generated ${new Date(STATS.generated_at).toLocaleString('en-GB')}`;
 
-const feminineSharePct = STATS.totals.active
-  ? pct(STATS.totals.feminine / STATS.totals.active)
-  : '—';
+const feminineSharePct = STATS.totals.active ? pct(STATS.totals.feminine / STATS.totals.active) : '—';
 
 const kpis = [
-  { label: 'Opérateurs actifs', value: fmt.format(STATS.totals.active) },
-  { label: 'Femmes (estimées)', value: fmt.format(STATS.totals.feminine), sub: `${feminineSharePct} du total` },
-  { label: 'Géolocalisables', value: fmt.format(STATS.totals.geocodable), sub: 'CP exploitable' },
-  { label: 'Liste orange', value: fmt.format(STATS.totals.liste_orange), sub: 'adresse masquée' },
+  { label: 'active operators', value: fmt.format(STATS.totals.active) },
+  { label: 'women (est.)', value: fmt.format(STATS.totals.feminine), sub: `${feminineSharePct} of total` },
+  { label: 'geocodable', value: fmt.format(STATS.totals.geocodable), sub: 'usable postal code' },
+  { label: 'unlisted', value: fmt.format(STATS.totals.liste_orange), sub: 'address withheld' },
 ];
 const kpisEl = document.getElementById('kpis');
 for (const k of kpis) {
@@ -119,61 +152,63 @@ for (const k of kpis) {
   kpisEl.appendChild(div);
 }
 
-// Bar chart: par préfixe FX
-new Chart(document.getElementById('chartPrefix'), {
-  type: 'bar',
-  data: {
-    labels: STATS.by_prefix.map(p => p.prefix),
-    datasets: [{ data: STATS.by_prefix.map(p => p.active), backgroundColor: '#4f8cff' }],
-  },
-  options: {
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: { display: false } },
-      y: { ticks: { callback: v => fmt.format(v) } },
-    },
-  },
-});
+let charts = [];
+function renderCharts() {
+  for (const c of charts) c.destroy();
+  charts = [];
 
-// Bar chart: par région
-new Chart(document.getElementById('chartRegion'), {
-  type: 'bar',
-  data: {
-    labels: STATS.by_region.map(b => b.label),
-    datasets: [{ data: STATS.by_region.map(b => b.count), backgroundColor: '#a855f7' }],
-  },
-  options: {
-    indexAxis: 'y',
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { ticks: { callback: v => fmt.format(v) } },
-      y: { grid: { display: false } },
-    },
-  },
-});
+  Chart.defaults.color = cssVar('--dim');
+  Chart.defaults.font.family = "JetBrains Mono, IBM Plex Mono, Iosevka, ui-monospace, monospace";
+  Chart.defaults.borderColor = cssVar('--rule');
 
-// Bar chart: top départements
-const depts = STATS.top_depts.slice(0, 30);
-new Chart(document.getElementById('chartDepts'), {
-  type: 'bar',
-  data: {
-    labels: depts.map(d => `${d.code} · ${d.name}`),
-    datasets: [{ data: depts.map(d => d.count), backgroundColor: '#10b981' }],
-  },
-  options: {
-    indexAxis: 'y',
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { ticks: { callback: v => fmt.format(v) } },
-      y: { grid: { display: false } },
-    },
-  },
-});
+  const accent = cssVar('--accent');
+  const fg = cssVar('--fg');
+  const dim = cssVar('--dim');
 
-// Tables
+  charts.push(new Chart(document.getElementById('chartPrefix'), {
+    type: 'bar',
+    data: {
+      labels: STATS.by_prefix.map(p => p.prefix),
+      datasets: [{ data: STATS.by_prefix.map(p => p.active), backgroundColor: accent }],
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => fmt.format(v) } } },
+    },
+  }));
+
+  charts.push(new Chart(document.getElementById('chartRegion'), {
+    type: 'bar',
+    data: {
+      labels: STATS.by_region.map(b => b.label),
+      datasets: [{ data: STATS.by_region.map(b => b.count), backgroundColor: fg }],
+    },
+    options: {
+      indexAxis: 'y',
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { callback: v => fmt.format(v) } }, y: { grid: { display: false } } },
+    },
+  }));
+
+  const depts = STATS.top_depts.slice(0, 30);
+  charts.push(new Chart(document.getElementById('chartDepts'), {
+    type: 'bar',
+    data: {
+      labels: depts.map(d => `${d.code} · ${d.name}`),
+      datasets: [{ data: depts.map(d => d.count), backgroundColor: dim }],
+    },
+    options: {
+      indexAxis: 'y',
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { callback: v => fmt.format(v) } }, y: { grid: { display: false } } },
+    },
+  }));
+}
+renderCharts();
+
 function fillTable(id, rows, cols) {
   const tbody = document.querySelector(`#${id} tbody`);
   rows.forEach((r, i) => {
@@ -190,8 +225,25 @@ fillTable('tablePrenoms', STATS.top_prenoms, (r, i) =>
   `<td>${i + 1}</td><td>${r.label}</td><td class="num">${fmt.format(r.count)}</td>`);
 
 document.getElementById('footer').innerHTML =
-  `Source : annuaire-amateurs.anfr.fr — agrégats calculés localement.
-   <span class="caveat">Le compteur « femmes » est une estimation par liste de prénoms français usuels ; les prénoms ambigus (Dominique, Camille, Claude) ou étrangers ne sont pas comptés.</span>`;
+  `source: <a href="https://teleservice-amateurs.anfr.fr/teleservices/f?p=2003:312">teleservice-amateurs.anfr.fr</a> — aggregates computed locally.
+   <span class="caveat">the "women" count is an estimate from a list of common French first names; ambiguous (Dominique, Camille, Claude) or foreign names are not counted.</span>`;
+
+(function(){
+  var root = document.documentElement, btn = document.getElementById('theme-toggle');
+  function isDark(){
+    var t = root.getAttribute('data-theme');
+    return t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function paint(){ btn.textContent = isDark() ? '[ ☀ ]' : '[ ☾ ]'; }
+  btn.addEventListener('click', function(){
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    paint();
+    renderCharts();
+  });
+  paint();
+})();
 </script>
 </body>
 </html>
