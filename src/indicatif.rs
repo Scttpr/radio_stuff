@@ -40,6 +40,12 @@ impl Indicatif {
         &self.0
     }
 
+    /// Construit un préfixe de recherche (sans la garde de longueur de [`Self::new`]).
+    /// À n'utiliser que pour filtrer côté ANFR ; `next`/`range` restent indéfinis dessus.
+    pub fn prefix(s: impl Into<String>) -> Self {
+        Self(s.into())
+    }
+
     pub fn next(&self) -> Result<Self, IndicatifError> {
         let len = self.0.len();
         let prefix = &self.0[..len - 3];
@@ -185,7 +191,10 @@ mod tests {
 
     #[test]
     fn rejects_too_short() {
-        assert!(matches!(Indicatif::new("AB"), Err(IndicatifError::TooShort)));
+        assert!(matches!(
+            Indicatif::new("AB"),
+            Err(IndicatifError::TooShort)
+        ));
     }
 
     #[test]

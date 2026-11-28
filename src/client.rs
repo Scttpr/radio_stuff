@@ -8,7 +8,17 @@ use reqwest::header::{self, HeaderMap, HeaderValue};
 
 pub const USER_AGENT: &str =
     "Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0";
-pub const ORIGIN: &str = "https://annuaire-amateurs.anfr.fr";
+/// Hôte de l'annuaire. Déménagement constaté le 2026-11-28 (annuaire-amateurs.anfr.fr/ords →
+/// teleservice-amateurs.anfr.fr/teleservices) : en cas de nouveau déménagement,
+/// seules ces deux constantes changent.
+pub const ORIGIN: &str = "https://teleservice-amateurs.anfr.fr";
+/// Préfixe de chemin de l'application APEX (ORDS).
+pub const APP_PATH: &str = "/teleservices";
+
+/// URL de la page annuaire (application 2003, page 312).
+pub fn page_url() -> String {
+    format!("{ORIGIN}{APP_PATH}/f?p=2003:312")
+}
 
 fn default_headers() -> HeaderMap {
     let mut h = HeaderMap::new();

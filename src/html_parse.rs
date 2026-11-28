@@ -42,8 +42,15 @@ pub struct Record {
 }
 
 fn row_to_record(cells: Vec<String>) -> Option<Record> {
-    let [indicatif, nom, prenom, adresse1, adresse2, localite, code_postal]: [String; 7] =
-        cells.try_into().ok()?;
+    let [
+        indicatif,
+        nom,
+        prenom,
+        adresse1,
+        adresse2,
+        localite,
+        code_postal,
+    ]: [String; 7] = cells.try_into().ok()?;
     Some(Record {
         indicatif: Indicatif::new(indicatif).ok()?,
         nom: Some(nom),
@@ -60,8 +67,23 @@ pub fn is_waf_block(html: &str) -> bool {
     html.contains("Demande rejet") || html.contains("support ID")
 }
 
+/// Page de défi JavaScript anti-bot (F5 BIG-IP « TSPD ») : ce n'est pas un
+/// résultat, et un client HTTP simple ne la franchit pas. Il faut une session
+/// fraîche issue d'un vrai navigateur.
+pub fn is_bot_challenge(html: &str) -> bool {
+    html.contains("/TSPD/") || html.contains("APM_DO_NOT_TOUCH")
+}
+
 pub fn is_session_expired(html: &str) -> bool {
     html.contains("session a pris fin") || html.contains("t-PageBody--login")
+}
+
+/// Vrai si la réponse est le message « aucune donnée » du rapport interactif
+/// APEX (`<div class="a-IRR-noDataMsg">`, relevé sur le serveur le 2026-11-28).
+/// Seule une réponse portant ce marqueur vaut « aucun résultat » ; toute autre
+/// réponse sans ligne est une erreur.
+pub fn is_report_response(html: &str) -> bool {
+    html.contains("a-IRR-noDataMsg")
 }
 
 pub fn parse_rows(html: &str) -> Vec<Record> {

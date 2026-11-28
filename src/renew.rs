@@ -10,7 +10,7 @@ use url::Url;
 
 static INPUT_SELECTOR: LazyLock<Selector> = LazyLock::new(|| Selector::parse("input").unwrap());
 
-use crate::client::{self, ORIGIN};
+use crate::client;
 use crate::html_parse;
 use crate::search::Session;
 
@@ -19,7 +19,7 @@ fn debug_dump_path() -> PathBuf {
 }
 
 pub fn renew(base: &Session) -> Result<Session> {
-    let url = format!("{ORIGIN}/ords/f?p=2003:312");
+    let url = client::page_url();
     let url_parsed: Url = url.parse()?;
 
     let jar = Arc::new(Jar::default());
@@ -35,8 +35,19 @@ pub fn renew(base: &Session) -> Result<Session> {
     let status = response.status();
     let html = response.text()?;
 
+    if html_parse::is_bot_challenge(&html) {
+        return Err(anyhow!(
+            "renew impossible : {}",
+            crate::search::BOT_CHALLENGE_HELP
+        ));
+    }
     if html_parse::is_waf_block(&html) {
-        return Err(dump_and_describe("WAF a rejeté le renew", status, &final_url, &html));
+        return Err(dump_and_describe(
+            "WAF a rejeté le renew",
+            status,
+            &final_url,
+            &html,
+        ));
     }
 
     let cookie = jar
@@ -54,8 +65,8 @@ pub fn renew(base: &Session) -> Result<Session> {
         ));
     }
 
-    let p_instance = extract_p_instance(&final_url, &html)
-        .context("p_instance introuvable (URL et HTML)")?;
+    let p_instance =
+        extract_p_instance(&final_url, &html).context("p_instance introuvable (URL et HTML)")?;
 
     let doc = Html::parse_document(&html);
     let ajax_id = extract_ajax_identifier(&html).ok_or_else(|| {
@@ -63,16 +74,15 @@ pub fn renew(base: &Session) -> Result<Session> {
     })?;
     let p_request = format!("PLUGIN={ajax_id}");
 
-    let salt = find_input(&doc, "id", "pSalt").ok_or_else(|| {
-        dump_and_describe("pSalt introuvable", status, &final_url, &html)
-    })?;
+    let salt = find_input(&doc, "id", "pSalt")
+        .ok_or_else(|| dump_and_describe("pSalt introuvable", status, &final_url, &html))?;
     let protected = find_input(&doc, "id", "pPageItemsProtected").ok_or_else(|| {
         dump_and_describe("pPageItemsProtected introuvable", status, &final_url, &html)
     })?;
-    let x01 = find_input(&doc, "id", "annuaire_report_worksheet_id")
-        .unwrap_or_else(|| base.x01.clone());
-    let x02 = find_input(&doc, "id", "annuaire_report_report_id")
-        .unwrap_or_else(|| base.x02.clone());
+    let x01 =
+        find_input(&doc, "id", "annuaire_report_worksheet_id").unwrap_or_else(|| base.x01.clone());
+    let x02 =
+        find_input(&doc, "id", "annuaire_report_report_id").unwrap_or_else(|| base.x02.clone());
 
     Ok(Session {
         p_instance,
@@ -85,7 +95,12 @@ pub fn renew(base: &Session) -> Result<Session> {
     })
 }
 
-fn dump_and_describe(reason: &str, status: StatusCode, final_url: &Url, html: &str) -> anyhow::Error {
+fn dump_and_describe(
+    reason: &str,
+    status: StatusCode,
+    final_url: &Url,
+    html: &str,
+) -> anyhow::Error {
     let path = debug_dump_path();
     let _ = std::fs::write(&path, html);
     anyhow!(
