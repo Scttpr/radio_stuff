@@ -20,6 +20,7 @@
             pkgs.openssl
             pkgs.grip
             pkgs.tmux
+            pkgs.gh
           ];
         };
       });
